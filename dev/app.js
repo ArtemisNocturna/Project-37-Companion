@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.3";
+const COMPANION_VERSIE = "1.2-dev.4";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -412,6 +412,7 @@ function route() {
     return { scherm: "game", game: delen[1], tab, id, stats: !!id && tab === "lbs" && delen[4] === "stats" };
   }
   if (delen[0] === "controle") return { scherm: "controle" };
+  if (delen[0] === "crossovers") return { scherm: "crossovers" };
   if (delen[0] === "jaar" && delen[1]) return { scherm: "jaar", jaar: Number(delen[1]), game: delen[2] || null };
   return { scherm: "home" };
 }
@@ -437,6 +438,7 @@ function teken() {
   const getekend = staat.getekend;
   staat.getekend = null;
   if (r.scherm === "jaar") return tekenJaar(r);
+  if (r.scherm === "crossovers") return tekenCrossovers();
   if (r.scherm === "game" && game(r.game)) {
     if (r.stats) return tekenLbStats(r);
     // Tablet, zelfde lijst, ander item: alleen de rechterkant vervangen,
@@ -521,15 +523,23 @@ function gesorteerdeGames(games) {
 function tekenHome() {
   const d = staat.data;
   const volgorde = bewaard("p37_volgorde", "recent");
-  const tegels = gesorteerdeGames(d.games).map((g) => `
+  // Crossovers samen achter één tegel (1.2-dev.4), anders wordt het druk
+  const echte = d.games.filter((g) => !g._crossover);
+  const crossovers = d.games.filter((g) => g._crossover);
+  const tegels = gesorteerdeGames(echte).map((g) => `
     <button class="tegel${g._crossover ? " crossover" : ""}" data-ga="${esc(pad("g", g.id, g._crossover ? "lbs" : "autos"))}">
       ${g.plaatje ? `<div style="width:100%;height:100%" data-img="${esc(g.plaatje)}"></div>` : g._crossover ? `<div class="leeg xtegel"><span class="xchip">⇄ CROSSOVER</span><span class="xlabels">${crossLabels(g)}</span></div>` : `<div class="leeg">${f2004SVG()}</div>`}
       <div class="onder"><div class="naam">${esc(g.naam)}</div>
       <div class="tel">${meervoud(g.autos.length, "auto", "auto's")} · ${meervoud(g.circuits.length, "circuit", "circuits")} · ${meervoud(g.leaderboards.length, "leaderboard", "leaderboards")}</div></div>
-    </button>`).join("");
+    </button>`).join("") + (crossovers.length ? `
+    <button class="tegel crossover" data-ga="#/crossovers">
+      <div class="leeg xtegel"><span class="xchip">⇄ CROSSOVERS</span><span class="xlabels">${[...new Set(crossovers.flatMap((g) => g._crossover.map((x) => x.kort || x.naam)))].map((k, i) => `<span class="xlabel x${i % 6}">${esc(k)}</span>`).join("")}</span></div>
+      <div class="onder"><div class="naam">Crossovers</div>
+      <div class="tel">${meervoud(crossovers.length, "crossover", "crossovers")} · één circuit in meerdere games</div></div>
+    </button>` : "");
   app.innerHTML = `${kop("Project 37", "")}
   <main>
-    ${d.games.length > 1 ? `<div class="schakel" role="group" aria-label="Volgorde">
+    ${echte.length > 1 ? `<div class="schakel" role="group" aria-label="Volgorde">
       <button class="${volgorde === "recent" ? "aan" : ""}" data-volgorde="recent">Laatst gebruikt</button>
       <button class="${volgorde === "az" ? "aan" : ""}" data-volgorde="az">A-Z</button>
     </div>` : ""}
@@ -544,6 +554,30 @@ function tekenHome() {
   </main>`;
   activeerPlaatjes(app);
   window.scrollTo(0, staat.scroll.home || 0);
+}
+
+// ---------- Alle crossovers (1.2-dev.4) ----------
+function tekenCrossovers() {
+  const lijst = staat.data.games.filter((g) => g._crossover);
+  const rijen = [];
+  for (const g of lijst) {
+    for (const lb of [...g.leaderboards].sort((a, b) => b._laatst - a._laatst)) {
+      const v = lb.voortgang || {};
+      const { titel } = lbCircuit(g, lb);
+      rijen.push({ laatst: lb._laatst, html: `<button class="rij" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}" style="grid-template-columns:1fr auto">
+        <div><div class="naam">${esc(lb.naam)} ${lb.gearchiveerd ? '<span class="label">ARCHIEF</span>' : ""}</div>
+          <div class="sub">${esc(titel)} ${crossLabels(g)}</div>${voortgangHTML(lb)}</div>
+        <div class="rechts" style="flex-direction:column;align-items:flex-end;gap:2px">
+          <span>${meervoud(lb.tijden.filter((t) => t.positie).length, "tijd", "tijden")}</span>
+          ${v.totaal ? `<span>${v.gereden} van ${v.totaal}</span>` : ""}
+        </div>
+      </button>` });
+    }
+  }
+  rijen.sort((a, b) => b.laatst - a.laatst);
+  app.innerHTML = `${kop("Crossovers", "Eén circuit in meerdere games", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
+  <main><div class="paneel lijst">${rijen.length ? rijen.map((r) => r.html).join("") : `<div class="leegtekst">Nog geen crossovers.</div>`}</div></main>`;
+  window.scrollTo(0, 0);
 }
 
 // ---------- Jaaroverzicht (pc-app 1.2x): de eindkaart ----------
@@ -740,7 +774,7 @@ function tekenGame(r) {
     return;
   }
 
-  app.innerHTML = `${kop(g.naam, "", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
+  app.innerHTML = `${kop(g.naam, "", `<button class="icoonknop" data-ga="${g._crossover ? "#/crossovers" : "#/"}" aria-label="Terug">${ICOON.terug}</button>`)}
   <main>
     <nav class="tabs">${tabs.map(([k, t, n]) =>
       `<button class="tab ${k === r.tab ? "actief" : ""}" data-tab="${k}">${t}${n === null ? "" : `<span class="n">${n}</span>`}</button>`).join("")}</nav>
