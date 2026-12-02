@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.4";
+const COMPANION_VERSIE = "1.2-dev.5";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -413,6 +413,8 @@ function route() {
   }
   if (delen[0] === "controle") return { scherm: "controle" };
   if (delen[0] === "crossovers") return { scherm: "crossovers" };
+  const c = carriereRoute(delen);       // carriere.js (1.2-dev.5)
+  if (c) return c;
   if (delen[0] === "jaar" && delen[1]) return { scherm: "jaar", jaar: Number(delen[1]), game: delen[2] || null };
   return { scherm: "home" };
 }
@@ -439,6 +441,8 @@ function teken() {
   staat.getekend = null;
   if (r.scherm === "jaar") return tekenJaar(r);
   if (r.scherm === "crossovers") return tekenCrossovers();
+  if (r.scherm === "carrieres") return tekenCarrieres();
+  if (r.scherm === "carriere") return tekenCarriere(r);
   if (r.scherm === "game" && game(r.game)) {
     if (r.stats) return tekenLbStats(r);
     // Tablet, zelfde lijst, ander item: alleen de rechterkant vervangen,
@@ -544,6 +548,7 @@ function tekenHome() {
       <button class="${volgorde === "az" ? "aan" : ""}" data-volgorde="az">A-Z</button>
     </div>` : ""}
     ${wrappedBanner(d)}
+    ${carriereBanner(d)}
     ${d.games.length ? `<div class="tegels">${tegels}</div>` : `<div class="leegtekst">Er staan nog geen games in je gegevens.</div>`}
     <div class="exportregel onderaan">
       <span>Gegevens van ${esc(datumTekst(d.gemaakt))}${d.app_versie ? ` · Project 37 ${esc(d.app_versie)}` : ""}${DEV ? (d.dev ? " · dev-export" : " · release-export") : ""}</span>
@@ -1104,6 +1109,7 @@ document.addEventListener("click", (e) => {
   const r = route();
   if (el.dataset.ga) {
     if (r.scherm === "home") staat.scroll.home = window.scrollY;
+    if (r.scherm === "carriere" && r.item === null) staat.scroll[`c|${r.id}|${r.tab}`] = window.scrollY;
     // Tablet: ook als er al iets open staat (anders springt de lijst naar boven)
     if (r.scherm === "game" && (!r.id || breed())) staat.scroll[`${r.game}|${r.tab}`] = window.scrollY;
     // Op een tablet: een andere auto kiezen vervangt de vorige (geen
