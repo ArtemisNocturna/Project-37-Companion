@@ -1,12 +1,13 @@
 // Project 37 DEV-companion: zorgt dat de app ook zonder internet opent.
 // Bij een nieuwe versie van de app: VERSIE ophogen.
-const VERSIE = "p37-companion-dev-1.2-dev.4";
+const VERSIE = "p37-companion-dev-1.2-dev.5";
 const BESTANDEN = [
   "./",
   "index.html",
   "app.css",
   "app.js",
   "stats.js",
+  "carriere.js",
   "jszip.min.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
