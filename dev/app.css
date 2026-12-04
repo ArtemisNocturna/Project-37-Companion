@@ -653,3 +653,20 @@ body.tabs-weg .tabs { transform: translateY(calc(-100% - var(--kop-h, 64px))); o
 .lb-icoon svg { filter: drop-shadow(0 0 6px var(--gloed, var(--accent))); }
 .lbs-games { display: flex; flex-wrap: wrap; }
 .lbs-rij2 { display: flex; flex-wrap: wrap; gap: 0 10px; }
+
+/* ---------- Games-banner + game-chipje (1.2-dev.8) ---------- */
+.gb-covers { display: flex; flex: none; padding-left: 10px; }
+.gb-cover { width: 46px; height: 46px; margin-left: -10px; border-radius: 10px; overflow: hidden; flex: none;
+  border: 2px solid var(--paneel); background: var(--paneel-licht, var(--paneel)); box-shadow: 0 0 8px rgba(0,0,0,.5); }
+.gb-cover img { width: 100%; height: 100%; object-fit: cover; }
+.gb-cover.leeg, .gc-cover.leeg { display: grid; place-items: center; color: var(--accent-licht); font-weight: 800; font-size: 11px;
+  background: color-mix(in srgb, var(--accent) 25%, var(--paneel)); }
+.lb-game { margin: 3px 0 2px; }
+.gchip { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; padding: 2px 10px 2px 2px; border-radius: 999px;
+  border: 1px solid var(--rand-sterk); background: color-mix(in srgb, var(--accent) 14%, var(--paneel)); font-size: 12px; font-weight: 700; color: var(--tekst); }
+.gc-cover { width: 40px; height: 22px; flex: none; border-radius: 999px; overflow: hidden; }
+.gc-cover img { width: 100%; height: 100%; object-fit: cover; }
+.gc-naam { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gchip.x { border-color: rgba(255, 63, 216, .55); padding-right: 6px; }
+.gchip.x .gc-cover { display: grid; place-items: center; color: #FF3FD8; font-weight: 900; font-size: 13px; background: rgba(255, 63, 216, .15); }
+.gchip.x .xlabel { margin-left: 0; }
