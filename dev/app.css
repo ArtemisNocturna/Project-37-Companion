@@ -613,3 +613,37 @@ body.tabs-weg .tabs { transform: translateY(calc(-100% - var(--kop-h, 64px))); o
 .c-beker-naam { font-size: 13px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .c-beker-sub { font-size: 11px; color: var(--tekst-zacht); overflow-wrap: anywhere; }
 .c-beker-groot { font-size: 72px; }
+
+/* ---------- Kampioenschap (pc-app 1.2ax) ---------- */
+.kb-beker { width: 52px; height: 52px; flex: none; display: grid; place-items: center; color: #FBBF24; }
+.kb-beker svg { width: 40px; height: 40px; filter: drop-shadow(0 0 6px rgba(251, 191, 36, .5)); }
+.k-kop2 { margin: 18px 4px 8px; color: var(--tekst-zacht); font-size: 12px; font-weight: 800; letter-spacing: .18em; }
+.k-kampioen { color: #FBBF24; font-weight: 700; }
+.k-info { color: var(--tekst-zacht); font-size: 13px; margin: 0 2px 12px; line-height: 1.6; }
+.k-info .xchip { margin-right: 4px; }
+.k-info .xlabel:first-child { margin-left: 0; }
+.k-kampioenblok { display: flex; gap: 14px; align-items: center; padding: 14px 16px; margin-bottom: 12px;
+  border-color: color-mix(in srgb, #FBBF24 55%, transparent); }
+.k-beker { font-size: 36px; }
+.k-klein { color: #FBBF24; font-size: 11px; font-weight: 800; letter-spacing: .2em; }
+.k-groot { font-size: 20px; font-weight: 800; }
+.k-ronde { grid-template-columns: 34px 1fr auto; }
+.k-ronde.volgende { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.k-nr { font-size: 18px; font-weight: 800; color: var(--accent-licht); text-align: center; }
+.k-klaar { color: var(--accent-licht); font-weight: 700; }
+.k-uitleg { color: var(--tekst-zacht); font-size: 12.5px; margin: 10px 4px; line-height: 1.5; }
+.k-pos { font-weight: 800; text-align: center; color: var(--accent-licht); }
+.k-pt { font-weight: 800; }
+.k-views { flex-wrap: wrap; margin-bottom: 10px; }
+.k-tabelvak { overflow-x: auto; padding: 4px; }
+.k-tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
+.k-tabel th { color: var(--accent-licht); font-size: 12px; font-weight: 700; padding: 8px 6px; text-align: center; border-bottom: 1px solid var(--rand); }
+.k-tabel td { padding: 8px 6px; text-align: center; border-top: 1px solid color-mix(in srgb, var(--accent-licht) 8%, transparent); white-space: nowrap; }
+.k-tabel th.naam, .k-tabel td.naam { text-align: left; white-space: normal; min-width: 150px; }
+.k-tabel td.naam { font-weight: 650; }
+.k-tabel td.naam .sub { color: var(--tekst-zacht); font-size: 12px; font-weight: 500; }
+.k-tabel td.pos { color: var(--tekst-zacht); }
+.k-tabel td.pos.top { color: var(--accent-licht); font-weight: 800; }
+.k-tabel td.tot { font-weight: 900; color: var(--accent-licht); }
+.k-tabel td.c.v, .k-tabel td.c.g { color: var(--tekst-zacht); }
+.k-tabel td.c.x { color: #FBBF24; font-weight: 800; }
