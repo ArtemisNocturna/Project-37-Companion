@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.7";
+const COMPANION_VERSIE = "1.2-dev.8";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -414,6 +414,7 @@ function route() {
   if (delen[0] === "controle") return { scherm: "controle" };
   if (delen[0] === "crossovers") return { scherm: "crossovers" };
   if (delen[0] === "lbs") return { scherm: "alle-lbs" };
+  if (delen[0] === "games") return { scherm: "games" };
   const c = carriereRoute(delen);       // carriere.js (1.2-dev.5)
   if (c) return c;
   const k = kampRoute(delen);           // kampioenschap.js (1.2-dev.6)
@@ -445,6 +446,7 @@ function teken() {
   if (r.scherm === "jaar") return tekenJaar(r);
   if (r.scherm === "crossovers") return tekenCrossovers();
   if (r.scherm === "alle-lbs") return tekenAlleLbs();
+  if (r.scherm === "games") return tekenGames();
   if (r.scherm === "carrieres") return tekenCarrieres();
   if (r.scherm === "carriere") return tekenCarriere(r);
   if (r.scherm === "kampen") return tekenKampen();
@@ -530,7 +532,54 @@ function gesorteerdeGames(games) {
   return lijst.sort((a, b) => plek(a) - plek(b));   // nooit geopend: volgorde van de export
 }
 
+// Mini-cover van een game (chipje, net als op de pc). Crossover: ⇄.
+function gameChip(g) {
+  if (g._crossover) return `<span class="gchip x"><span class="gc-cover">⇄</span>${crossLabels(g)}</span>`;
+  return `<span class="gchip">${g.plaatje ? `<span class="gc-cover" data-img="${esc(g.plaatje)}"></span>` : `<span class="gc-cover leeg">${esc(initialen(g.naam))}</span>`}<span class="gc-naam">${esc(g.naam)}</span></span>`;
+}
+function initialen(naam) {
+  const w = String(naam || "?").split(/\s+/).filter(Boolean);
+  const cijfer = w.find((x) => /^\d+$/.test(x)) || "";
+  return (w.filter((x) => !/^\d+$/.test(x)).map((x) => x[0]).join("").slice(0, 3) + cijfer).toUpperCase() || "?";
+}
+
+// ---------- Home: alleen banners (1.2-dev.8) ----------
+function gamesBanner(d) {
+  const echte = gesorteerdeGames(d.games.filter((g) => !g._crossover));
+  const nX = d.games.filter((g) => g._crossover).length;
+  if (!echte.length && !nX) return "";
+  const covers = echte.slice(0, 4).map((g) => g.plaatje ? `<span class="gb-cover" data-img="${esc(g.plaatje)}"></span>` : `<span class="gb-cover leeg">${esc(initialen(g.naam))}</span>`).join("");
+  const sub = [meervoud(echte.length, "game", "games"), nX ? meervoud(nX, "crossover", "crossovers") : "", echte[0] ? `${bewaard("p37_volgorde", "recent") === "az" ? "eerste" : "laatst"}: ${echte[0].naam}` : ""].filter(Boolean).join(" · ");
+  return `<button class="carriere-banner games-banner" data-ga="#/games">
+    <span class="gb-covers">${covers || `<span class="gb-cover leeg">⇄</span>`}</span>
+    <span class="wb-tekst"><b>GAMES</b><small>${esc(sub)}</small></span>
+    <span class="wb-pijl">›</span>
+  </button>`;
+}
+
 function tekenHome() {
+  const d = staat.data;
+  app.innerHTML = `${kop("Project 37", "")}
+  <main>
+    ${wrappedBanner(d)}
+    ${gamesBanner(d)}
+    ${lbsBanner(d)}
+    ${carriereBanner(d)}
+    ${kampBanner(d)}
+    ${d.games.length ? "" : `<div class="leegtekst">Er staan nog geen games in je gegevens.</div>`}
+    <div class="exportregel onderaan">
+      <span>Gegevens van ${esc(datumTekst(d.gemaakt))}${d.app_versie ? ` · Project 37 ${esc(d.app_versie)}` : ""}${DEV ? (d.dev ? " · dev-export" : " · release-export") : ""}</span>
+      <button class="knop" data-actie="laden">${ICOON.laden} Gegevens bijwerken</button>
+    </div>
+    ${installKnop()}
+    <p class="voet">Companion ${COMPANION_VERSIE}${DEV ? " DEV" : ""} · alleen bekijken · je gegevens blijven op dit apparaat<br><a class="link" href="#/controle">Installatie controleren</a></p>
+  </main>`;
+  activeerPlaatjes(app);
+  window.scrollTo(0, staat.scroll.home || 0);
+}
+
+// ---------- Alle games (de tegels, vroeger op home) ----------
+function tekenGames() {
   const d = staat.data;
   const volgorde = bewaard("p37_volgorde", "recent");
   // Crossovers samen achter één tegel (1.2-dev.4), anders wordt het druk
@@ -547,26 +596,16 @@ function tekenHome() {
       <div class="onder"><div class="naam">Crossovers</div>
       <div class="tel">${meervoud(crossovers.length, "crossover", "crossovers")} · één circuit in meerdere games</div></div>
     </button>` : "");
-  app.innerHTML = `${kop("Project 37", "")}
+  app.innerHTML = `${kop("Games", "", `<button class="icoonknop" data-ga="#/" aria-label="Terug">${ICOON.terug}</button>`)}
   <main>
     ${echte.length > 1 ? `<div class="schakel" role="group" aria-label="Volgorde">
       <button class="${volgorde === "recent" ? "aan" : ""}" data-volgorde="recent">Laatst gebruikt</button>
       <button class="${volgorde === "az" ? "aan" : ""}" data-volgorde="az">A-Z</button>
     </div>` : ""}
-    ${wrappedBanner(d)}
-    ${lbsBanner(d)}
-    ${carriereBanner(d)}
-    ${kampBanner(d)}
     ${d.games.length ? `<div class="tegels">${tegels}</div>` : `<div class="leegtekst">Er staan nog geen games in je gegevens.</div>`}
-    <div class="exportregel onderaan">
-      <span>Gegevens van ${esc(datumTekst(d.gemaakt))}${d.app_versie ? ` · Project 37 ${esc(d.app_versie)}` : ""}${DEV ? (d.dev ? " · dev-export" : " · release-export") : ""}</span>
-      <button class="knop" data-actie="laden">${ICOON.laden} Gegevens bijwerken</button>
-    </div>
-    ${installKnop()}
-    <p class="voet">Companion ${COMPANION_VERSIE}${DEV ? " DEV" : ""} · alleen bekijken · je gegevens blijven op dit apparaat<br><a class="link" href="#/controle">Installatie controleren</a></p>
   </main>`;
   activeerPlaatjes(app);
-  window.scrollTo(0, staat.scroll.home || 0);
+  window.scrollTo(0, staat.scroll.games || 0);
 }
 
 // ---------- Alle crossovers (1.2-dev.4) ----------
@@ -588,7 +627,7 @@ function tekenCrossovers() {
     }
   }
   rijen.sort((a, b) => b.laatst - a.laatst);
-  app.innerHTML = `${kop("Crossovers", "Eén circuit in meerdere games", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
+  app.innerHTML = `${kop("Crossovers", "Eén circuit in meerdere games", `<button class="icoonknop" data-ga="#/games" aria-label="Terug naar games">${ICOON.terug}</button>`)}
   <main><div class="paneel lijst">${rijen.length ? rijen.map((r) => r.html).join("") : `<div class="leegtekst">Nog geen crossovers.</div>`}</div></main>`;
   window.scrollTo(0, 0);
 }
@@ -641,7 +680,7 @@ function tekenAlleLbs() {
   const echte = d.games.filter((g) => !g._crossover && g.leaderboards.some((lb) => !lb.kampioenschap));
   const heeftX = d.games.some((g) => g._crossover && g.leaderboards.length);
   const knop = (veld, v, t) => `<button class="${f[veld] === v ? "aan" : ""}" data-lbsf="${veld}" data-v="${esc(v)}">${esc(t)}</button>`;
-  app.innerHTML = `${kop("Leaderboards", "Alle games samen", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
+  app.innerHTML = `${kop("Leaderboards", "Alle games samen", `<button class="icoonknop" data-ga="#/" aria-label="Terug">${ICOON.terug}</button>`)}
   <main>
     <div class="zoekbalk"><input class="zoek" id="lbs-zoek" type="search" placeholder="Zoek leaderboard, circuit of game…" value="${esc(f.zoek)}" enterkeyhint="search"></div>
     ${echte.length + (heeftX ? 1 : 0) > 1 ? `<div class="schakel lbs-games">${knop("game", "alle", "Alle games")}${echte.map((g) => knop("game", String(g.id), g.naam)).join("")}${heeftX ? knop("game", "crossover", "⇄ Crossovers") : ""}</div>` : ""}
@@ -651,7 +690,8 @@ function tekenAlleLbs() {
     </div>
     <div id="lbs-lijst">${alleLbsLijst()}</div>
   </main>`;
-  $("#lbs-zoek").addEventListener("input", (e) => { f.zoek = e.target.value; $("#lbs-lijst").innerHTML = alleLbsLijst(); });
+  activeerPlaatjes(app);
+  $("#lbs-zoek").addEventListener("input", (e) => { f.zoek = e.target.value; $("#lbs-lijst").innerHTML = alleLbsLijst(); activeerPlaatjes($("#lbs-lijst")); });
   for (const b of app.querySelectorAll("[data-lbsf]")) {
     b.addEventListener("click", () => { f[b.dataset.lbsf] = b.dataset.v; staat.scroll.alleLbs = 0; tekenAlleLbs(); });
   }
@@ -852,7 +892,7 @@ function tekenGame(r) {
     return;
   }
 
-  app.innerHTML = `${kop(g.naam, "", `<button class="icoonknop" data-ga="${g._crossover ? "#/crossovers" : "#/"}" aria-label="Terug">${ICOON.terug}</button>`)}
+  app.innerHTML = `${kop(g.naam, "", `<button class="icoonknop" data-ga="${g._crossover ? "#/crossovers" : "#/games"}" aria-label="Terug">${ICOON.terug}</button>`)}
   <main>
     <nav class="tabs">${tabs.map(([k, t, n]) =>
       `<button class="tab ${k === r.tab ? "actief" : ""}" data-tab="${k}">${t}${n === null ? "" : `<span class="n">${n}</span>`}</button>`).join("")}</nav>
@@ -1005,11 +1045,11 @@ function voortgangHTML(lb) {
 function lbRij(g, lb, gekozen, metGame = false) {
   const { titel } = lbCircuit(g, lb);
   const v = lb.voortgang || {};
-  const sub = [metGame && !g._crossover ? g.naam : "", titel, stRegelTekst(lb), periode(lb)].filter(Boolean).join(" · ");
-  if (g._crossover) return lbRijX(g, lb, gekozen, sub, v);
+  const sub = [titel, stRegelTekst(lb), periode(lb)].filter(Boolean).join(" · ");
+  if (g._crossover) return lbRijX(g, lb, gekozen, sub, v, metGame);
   return `<button class="rij ${String(lb.id) === gekozen ? "gekozen" : ""}" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}" style="grid-template-columns:1fr auto">
     <div><div class="naam">${esc(lb.naam)} ${lb.soort === "qualy" ? '<span class="label accent">QUALY</span>' : ""} ${lbKlaar(lb) ? '<span class="label accent">KLAAR</span>' : ""} ${lb.gearchiveerd ? '<span class="label">ARCHIEF</span>' : ""}</div>
-      <div class="sub">${esc(sub)}</div>${voortgangHTML(lb)}</div>
+      ${metGame ? `<div class="lb-game">${gameChip(g)}</div>` : ""}<div class="sub">${esc(sub)}</div>${voortgangHTML(lb)}</div>
     <div class="rechts" style="flex-direction:column;align-items:flex-end;gap:2px">
       <span>${meervoud(lb.tijden.filter((t) => t.positie).length, "tijd", "tijden")}</span>
       ${v.totaal ? `<span>${v.gereden} van ${v.totaal}</span>` : ""}
@@ -1017,10 +1057,10 @@ function lbRij(g, lb, gekozen, metGame = false) {
   </button>`;
 }
 
-function lbRijX(g, lb, gekozen, sub, v) {
+function lbRijX(g, lb, gekozen, sub, v, metGame = false) {
   return `<button class="rij ${String(lb.id) === gekozen ? "gekozen" : ""}" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}" style="grid-template-columns:1fr auto">
     <div><div class="naam">${esc(lb.naam)} <span class="xchip klein">⇄ CROSSOVER</span> ${lb.gearchiveerd ? '<span class="label">ARCHIEF</span>' : ""}</div>
-      <div class="sub">${esc(sub)} ${crossLabels(g)}</div>${voortgangHTML(lb)}</div>
+      ${metGame ? `<div class="lb-game">${gameChip(g)}</div><div class="sub">${esc(sub)}</div>` : `<div class="sub">${esc(sub)} ${crossLabels(g)}</div>`}${voortgangHTML(lb)}</div>
     <div class="rechts" style="flex-direction:column;align-items:flex-end;gap:2px">
       <span>${meervoud(lb.tijden.filter((t) => t.positie).length, "tijd", "tijden")}</span>
       ${v.totaal ? `<span>${v.gereden} van ${v.totaal}</span>` : ""}
@@ -1182,6 +1222,7 @@ document.addEventListener("click", (e) => {
   const r = route();
   if (el.dataset.ga) {
     if (r.scherm === "home") staat.scroll.home = window.scrollY;
+    if (r.scherm === "games") staat.scroll.games = window.scrollY;
     if (r.scherm === "carriere" && r.item === null) staat.scroll[`c|${r.id}|${r.tab}`] = window.scrollY;
     if (r.scherm === "kampen") staat.scroll.kampen = window.scrollY;
     if (r.scherm === "alle-lbs") staat.scroll.alleLbs = window.scrollY;
@@ -1194,7 +1235,7 @@ document.addEventListener("click", (e) => {
     ga(el.dataset.ga, !!zelfdeLijst);
   } else if (el.dataset.volgorde) {
     bewaar("p37_volgorde", el.dataset.volgorde);
-    staat.scroll.home = 0;
+    staat.scroll.games = 0;
     teken();
   } else if (el.dataset.actie === "installeer") {
     installeer();
