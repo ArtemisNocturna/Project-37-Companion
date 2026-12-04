@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.6";
+const COMPANION_VERSIE = "1.2-dev.7";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -413,6 +413,7 @@ function route() {
   }
   if (delen[0] === "controle") return { scherm: "controle" };
   if (delen[0] === "crossovers") return { scherm: "crossovers" };
+  if (delen[0] === "lbs") return { scherm: "alle-lbs" };
   const c = carriereRoute(delen);       // carriere.js (1.2-dev.5)
   if (c) return c;
   const k = kampRoute(delen);           // kampioenschap.js (1.2-dev.6)
@@ -443,6 +444,7 @@ function teken() {
   staat.getekend = null;
   if (r.scherm === "jaar") return tekenJaar(r);
   if (r.scherm === "crossovers") return tekenCrossovers();
+  if (r.scherm === "alle-lbs") return tekenAlleLbs();
   if (r.scherm === "carrieres") return tekenCarrieres();
   if (r.scherm === "carriere") return tekenCarriere(r);
   if (r.scherm === "kampen") return tekenKampen();
@@ -552,6 +554,7 @@ function tekenHome() {
       <button class="${volgorde === "az" ? "aan" : ""}" data-volgorde="az">A-Z</button>
     </div>` : ""}
     ${wrappedBanner(d)}
+    ${lbsBanner(d)}
     ${carriereBanner(d)}
     ${kampBanner(d)}
     ${d.games.length ? `<div class="tegels">${tegels}</div>` : `<div class="leegtekst">Er staan nog geen games in je gegevens.</div>`}
@@ -588,6 +591,71 @@ function tekenCrossovers() {
   app.innerHTML = `${kop("Crossovers", "Eén circuit in meerdere games", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
   <main><div class="paneel lijst">${rijen.length ? rijen.map((r) => r.html).join("") : `<div class="leegtekst">Nog geen crossovers.</div>`}</div></main>`;
   window.scrollTo(0, 0);
+}
+
+// ---------- Alle leaderboards samen (1.2-dev.7), net als de pc ----------
+// Zonder de verborgen rondes van kampioenschappen.
+function alleLbs(d) {
+  const lijst = [];
+  for (const g of d.games) for (const lb of g.leaderboards) if (!lb.kampioenschap) lijst.push({ g, lb });
+  return lijst;
+}
+
+function lbsBanner(d) {
+  const lijst = alleLbs(d).filter((x) => !x.lb.gearchiveerd);
+  if (!lijst.length) return "";
+  const nieuwste = [...lijst].sort((a, b) => b.lb._laatst - a.lb._laatst)[0];
+  const games = new Set(lijst.map((x) => x.g.id)).size;
+  return `<button class="carriere-banner lbs-banner" data-ga="#/lbs">
+    <span class="kb-beker lb-icoon">${ICOON.stats}</span>
+    <span class="wb-tekst"><b>LEADERBOARDS</b><small>${esc(meervoud(lijst.length, "leaderboard", "leaderboards"))} in ${esc(meervoud(games, "game", "games"))} · laatst: ${esc(nieuwste.lb.naam)}</small></span>
+    <span class="wb-pijl">›</span>
+  </button>`;
+}
+
+function alleLbsFilter() {
+  if (!staat.alleLbs) staat.alleLbs = { zoek: "", game: "alle", status: "actief", volgorde: "recent" };
+  return staat.alleLbs;
+}
+
+function alleLbsGefilterd() {
+  const f = alleLbsFilter();
+  const z = norm(f.zoek).split(/\s+/).filter(Boolean);
+  const abc = (a, b) => tekst(a.lb.naam).localeCompare(tekst(b.lb.naam), "nl", { numeric: true, sensitivity: "base" });
+  return alleLbs(staat.data).filter(({ g, lb }) =>
+    (f.game === "alle" || (f.game === "crossover" ? !!g._crossover : String(g.id) === f.game)) &&
+    (f.status === "alle" || (f.status === "archief") === !!lb.gearchiveerd) &&
+    z.every((w) => (lb._zoek + " " + norm(g.naam)).includes(w)))
+    .sort(f.volgorde === "az" ? abc : (a, b) => (b.lb._laatst || 0) - (a.lb._laatst || 0));
+}
+
+function alleLbsLijst() {
+  const lijst = alleLbsGefilterd();
+  return `<div class="aantal">${esc(meervoud(lijst.length, "leaderboard", "leaderboards"))}</div>
+  <div class="paneel lijst">${lijst.length ? lijst.map(({ g, lb }) => lbRij(g, lb, null, true)).join("") : `<div class="leegtekst">Geen leaderboards gevonden.</div>`}</div>`;
+}
+
+function tekenAlleLbs() {
+  const d = staat.data;
+  const f = alleLbsFilter();
+  const echte = d.games.filter((g) => !g._crossover && g.leaderboards.some((lb) => !lb.kampioenschap));
+  const heeftX = d.games.some((g) => g._crossover && g.leaderboards.length);
+  const knop = (veld, v, t) => `<button class="${f[veld] === v ? "aan" : ""}" data-lbsf="${veld}" data-v="${esc(v)}">${esc(t)}</button>`;
+  app.innerHTML = `${kop("Leaderboards", "Alle games samen", `<button class="icoonknop" data-ga="#/" aria-label="Terug naar games">${ICOON.terug}</button>`)}
+  <main>
+    <div class="zoekbalk"><input class="zoek" id="lbs-zoek" type="search" placeholder="Zoek leaderboard, circuit of game…" value="${esc(f.zoek)}" enterkeyhint="search"></div>
+    ${echte.length + (heeftX ? 1 : 0) > 1 ? `<div class="schakel lbs-games">${knop("game", "alle", "Alle games")}${echte.map((g) => knop("game", String(g.id), g.naam)).join("")}${heeftX ? knop("game", "crossover", "⇄ Crossovers") : ""}</div>` : ""}
+    <div class="lbs-rij2">
+      <div class="schakel">${knop("status", "actief", "Actief")}${knop("status", "archief", "Archief")}${knop("status", "alle", "Alle")}</div>
+      <div class="schakel">${knop("volgorde", "recent", "Laatst gereden")}${knop("volgorde", "az", "A-Z")}</div>
+    </div>
+    <div id="lbs-lijst">${alleLbsLijst()}</div>
+  </main>`;
+  $("#lbs-zoek").addEventListener("input", (e) => { f.zoek = e.target.value; $("#lbs-lijst").innerHTML = alleLbsLijst(); });
+  for (const b of app.querySelectorAll("[data-lbsf]")) {
+    b.addEventListener("click", () => { f[b.dataset.lbsf] = b.dataset.v; staat.scroll.alleLbs = 0; tekenAlleLbs(); });
+  }
+  window.scrollTo(0, staat.scroll.alleLbs || 0);
 }
 
 // ---------- Jaaroverzicht (pc-app 1.2x): de eindkaart ----------
@@ -934,10 +1002,10 @@ function voortgangHTML(lb) {
   return `<div class="voortgang" title="${v.gereden} van ${v.totaal}"><i style="width:${(deel * 100).toFixed(1)}%"></i></div>`;
 }
 
-function lbRij(g, lb, gekozen) {
+function lbRij(g, lb, gekozen, metGame = false) {
   const { titel } = lbCircuit(g, lb);
   const v = lb.voortgang || {};
-  const sub = [titel, stRegelTekst(lb), periode(lb)].filter(Boolean).join(" · ");
+  const sub = [metGame && !g._crossover ? g.naam : "", titel, stRegelTekst(lb), periode(lb)].filter(Boolean).join(" · ");
   if (g._crossover) return lbRijX(g, lb, gekozen, sub, v);
   return `<button class="rij ${String(lb.id) === gekozen ? "gekozen" : ""}" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}" style="grid-template-columns:1fr auto">
     <div><div class="naam">${esc(lb.naam)} ${lb.soort === "qualy" ? '<span class="label accent">QUALY</span>' : ""} ${lbKlaar(lb) ? '<span class="label accent">KLAAR</span>' : ""} ${lb.gearchiveerd ? '<span class="label">ARCHIEF</span>' : ""}</div>
@@ -1116,6 +1184,7 @@ document.addEventListener("click", (e) => {
     if (r.scherm === "home") staat.scroll.home = window.scrollY;
     if (r.scherm === "carriere" && r.item === null) staat.scroll[`c|${r.id}|${r.tab}`] = window.scrollY;
     if (r.scherm === "kampen") staat.scroll.kampen = window.scrollY;
+    if (r.scherm === "alle-lbs") staat.scroll.alleLbs = window.scrollY;
     if (r.scherm === "kamp" && r.tab === "rondes" && r.item === null) staat.scroll[`k|${r.id}|${r.tab}`] = window.scrollY;
     // Tablet: ook als er al iets open staat (anders springt de lijst naar boven)
     if (r.scherm === "game" && (!r.id || breed())) staat.scroll[`${r.game}|${r.tab}`] = window.scrollY;

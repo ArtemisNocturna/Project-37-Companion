@@ -647,3 +647,9 @@ body.tabs-weg .tabs { transform: translateY(calc(-100% - var(--kop-h, 64px))); o
 .k-tabel td.tot { font-weight: 900; color: var(--accent-licht); }
 .k-tabel td.c.v, .k-tabel td.c.g { color: var(--tekst-zacht); }
 .k-tabel td.c.x { color: #FBBF24; font-weight: 800; }
+
+/* ---------- Alle leaderboards samen (1.2-dev.7) ---------- */
+.lb-icoon { color: var(--accent-licht); }
+.lb-icoon svg { filter: drop-shadow(0 0 6px var(--gloed, var(--accent))); }
+.lbs-games { display: flex; flex-wrap: wrap; }
+.lbs-rij2 { display: flex; flex-wrap: wrap; gap: 0 10px; }
