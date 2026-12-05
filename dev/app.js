@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.8";
+const COMPANION_VERSIE = "1.2-dev.9";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -704,7 +704,12 @@ function jaren(d) { return Array.isArray(d.jaaroverzicht) ? d.jaaroverzicht.filt
 function wrappedBanner(d) {
   const j = jaren(d)[0];
   if (!j) return "";
-  return `<button class="wrapped-banner" data-ga="${esc(pad("jaar", j.jaar))}">
+  // Nieuw jaaroverzicht (pc 2.0c): de banner valt op tot je hem opent.
+  // De echte app alleen bij een afgelopen jaar; de dev-companion ook
+  // bij het lopende jaar, zodat je het kunt testen.
+  const nieuw = (!j.lopend || DEV) && Number(bewaard("wrapped_gezien", 0)) < Number(j.jaar);
+  return `<button class="wrapped-banner${nieuw ? " nieuw" : ""}" data-ga="${esc(pad("jaar", j.jaar))}">
+    ${nieuw ? `<span class="wb-nieuw">NIEUW</span>` : ""}
     <span class="wb-jaar">${esc(j.jaar)}</span>
     <span class="wb-tekst"><b>WRAPPED</b><small>${j.lopend ? "Jouw jaar tot nu toe" : "Jouw jaaroverzicht"} · ${meervoud(j.tijden, "tijd", "tijden")}</small></span>
     <span class="wb-pijl">›</span>
@@ -720,6 +725,8 @@ function tekenJaar(r) {
     app.innerHTML = `${kop("Jaaroverzicht", "", terug)}<main><div class="leegtekst">Er is nog geen jaaroverzicht. Op 1 januari staat je eerste klaar (maak daarna een nieuwe export).</div></main>`;
     return;
   }
+  // Bekeken: de NIEUW-banner hoeft niet meer
+  if (Number(bewaard("wrapped_gezien", 0)) < Number(j.jaar)) bewaar("wrapped_gezien", Number(j.jaar));
   const o = j.overzichten.find((x) => String(x.game_id ?? "") === String(r.game ?? "")) || j.overzichten[0];
   const jaarKnoppen = lijst.length > 1 ? `<div class="schakel" role="group" aria-label="Jaar">${lijst.map((x) =>
     `<button class="${x.jaar === j.jaar ? "aan" : ""}" data-ga="${esc(pad("jaar", x.jaar))}">${esc(x.jaar)}</button>`).join("")}</div>` : "";
