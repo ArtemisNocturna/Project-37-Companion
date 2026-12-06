@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "1.2-dev.9";
+const COMPANION_VERSIE = "2.0-dev.1";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -251,6 +251,7 @@ function zetThema(thema) {
   if (gloed && /^#[0-9a-f]{6}$/i.test(gloed)) r.setProperty("--gloed", gloed);
   const kleur = (thema && thema.achtergrond) || "#030206";
   $('meta[name="theme-color"]').setAttribute("content", kleur);
+  zetVlag(thema);
 }
 
 // Extra gegevens die de schermen vaak nodig hebben, één keer uitrekenen
@@ -354,6 +355,7 @@ async function leesExport(bestand) {
     staat.filters = {};
     staat.scroll = {};
     zetThema(data.thema);
+    zetAchtergrond(data);
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     bezig.weg();
     melding(`Gegevens van ${datumTekst(data.gemaakt)} geladen`);
@@ -415,6 +417,8 @@ function route() {
   if (delen[0] === "crossovers") return { scherm: "crossovers" };
   if (delen[0] === "lbs") return { scherm: "alle-lbs" };
   if (delen[0] === "games") return { scherm: "games" };
+  if (delen[0] === "trofeeen") return { scherm: "trofeeen" };
+  if (delen[0] === "uitdagingen") return { scherm: "uitdagingen" };
   const c = carriereRoute(delen);       // carriere.js (1.2-dev.5)
   if (c) return c;
   const k = kampRoute(delen);           // kampioenschap.js (1.2-dev.6)
@@ -447,6 +451,8 @@ function teken() {
   if (r.scherm === "crossovers") return tekenCrossovers();
   if (r.scherm === "alle-lbs") return tekenAlleLbs();
   if (r.scherm === "games") return tekenGames();
+  if (r.scherm === "trofeeen") return tekenTrofeeen(r);
+  if (r.scherm === "uitdagingen") return tekenUitdagingen();
   if (r.scherm === "carrieres") return tekenCarrieres();
   if (r.scherm === "carriere") return tekenCarriere(r);
   if (r.scherm === "kampen") return tekenKampen();
@@ -560,12 +566,14 @@ function gamesBanner(d) {
 function tekenHome() {
   const d = staat.data;
   app.innerHTML = `${kop("Project 37", "")}
-  <main>
+  <main class="home">
     ${wrappedBanner(d)}
     ${gamesBanner(d)}
     ${lbsBanner(d)}
     ${carriereBanner(d)}
     ${kampBanner(d)}
+    ${trofeeBanner(d)}
+    ${uitdagingBanner(d)}
     ${d.games.length ? "" : `<div class="leegtekst">Er staan nog geen games in je gegevens.</div>`}
     <div class="exportregel onderaan">
       <span>Gegevens van ${esc(datumTekst(d.gemaakt))}${d.app_versie ? ` · Project 37 ${esc(d.app_versie)}` : ""}${DEV ? (d.dev ? " · dev-export" : " · release-export") : ""}</span>
@@ -1113,6 +1121,7 @@ function autoDetail(g, a) {
     <h2>${esc(a.naam)} ${a.favoriet ? ICOON.hart : ""}</h2>
     <div class="sub">${esc(sub)}</div>
     ${rijen ? `<dl class="gegevens">${rijen}</dl>` : `<p class="sub" style="margin-top:14px">Nog geen extra info voor deze auto.</p>`}
+    ${autoExtrasHTML(a)}
     ${tijden.length ? `<div class="kopje">Op leaderboards</div>${tijden.map(([lb, t]) => `
       <button class="koppeling" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}">
         <span>${esc(lb.naam)}${lb.gearchiveerd ? ' <span class="label">ARCHIEF</span>' : ""}</span>
@@ -1425,6 +1434,7 @@ async function tekenControle() {
     if (data && data.formaat === FORMAAT) {
       staat.data = bereidVoor(data);
       zetThema(data.thema);
+      zetAchtergrond(data);
     }
   } catch (err) {
     console.error(err);
