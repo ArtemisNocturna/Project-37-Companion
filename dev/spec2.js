@@ -21,8 +21,17 @@ async function zetAchtergrond(data) {
     laag.setAttribute("aria-hidden", "true");
     document.body.prepend(laag);
   }
-  const a = data && data.achtergrond;
-  const url = a && a.plaatje ? await plaatjeURL(a.plaatje) : null;
+  // Meer achtergronden (pc 2.0ze): ze wisselen af, net als op de pc:
+  // elke keer dat je de app opent een andere.
+  const lijst = (data && Array.isArray(data.achtergronden) ? data.achtergronden : []).filter((x) => x && x.plaatje);
+  let a = null;
+  if (lijst.length) {
+    const vorige = bewaard("p37_bg", -1);
+    const i = lijst.length > 1 ? (vorige + 1) % lijst.length : 0;
+    bewaar("p37_bg", i);
+    a = lijst[i];
+  }
+  const url = a ? await plaatjeURL(a.plaatje) : null;
   document.body.classList.toggle("met-bg", !!url);
   if (!url) { laag.style.backgroundImage = ""; return; }
   laag.style.backgroundImage = `url("${url}")`;
@@ -149,7 +158,7 @@ function tekenTrofeeen(r) {
   const items = (groep?.items || []).filter(filt[f.toon]);
   const tel = t.telling || {};
   const niv = t.niveau || {};
-  const pct = niv.volgende ? Math.round((niv.punten - (niv.vorige || 0)) / (niv.volgende - (niv.vorige || 0)) * 100) : 100;
+  const pct = niv.nodig ? Math.round((niv.in_niveau || 0) / niv.nodig * 100) : 100;
   const knop = (veld, v, txt) => `<button class="${f[veld] === v ? "aan" : ""}" data-tf="${veld}" data-v="${esc(v)}">${txt}</button>`;
   app.innerHTML = `${kop("Trofeeën", "", `<button class="icoonknop" data-ga="#/" aria-label="Terug">${ICOON.terug}</button>`)}
   <main>
@@ -157,7 +166,7 @@ function tekenTrofeeen(r) {
       <div class="tn-niv"><small>NIVEAU</small><b>${esc(niv.nummer ?? 1)}</b></div>
       <div class="tn-midden">
         <div class="balkje groot"><span style="width:${pct}%"></span></div>
-        <div class="sub">${esc(niv.punten || 0)} punten${niv.volgende ? ` · nog ${esc(niv.volgende - niv.punten)} tot niveau ${esc((niv.nummer ?? 1) + 1)}` : ""}</div>
+        <div class="sub">${esc(niv.verdiend || 0)} punten verdiend${niv.nodig ? ` · nog ${esc(niv.nodig - (niv.in_niveau || 0))} tot niveau ${esc((niv.nummer ?? 1) + 1)}` : ""}</div>
       </div>
       <div class="tn-saldo"><small>SALDO</small><b>${esc(t.saldo ?? 0)}</b></div>
       <div class="tn-tel">${["platina", "goud", "zilver", "brons"].map((k) => `<span style="--tk:${TIER[k][1]}">${bekerSVG(k)}${tel[k] || 0} <small>${TIER[k][0]}</small></span>`).join("")}</div>
@@ -190,7 +199,7 @@ function uitdagingRij(x) {
   const pct = x.doel ? Math.min(100, Math.round((x.waarde || 0) / x.doel * 100)) : 0;
   return `<div class="urij ${x.gehaald ? "gehaald" : ""}">
     <span class="u-vink">${x.gehaald ? "✓" : ""}</span>
-    <div class="u-tekst"><div class="naam">${esc(x.tekst)}</div>
+    <div class="u-tekst"><div class="naam">${x.icoon ? `<span class="u-icoon">${esc(x.icoon)}</span> ` : ""}${esc(x.tekst)}</div>
       ${x.detail ? `<div class="sub">${esc(x.detail)}</div>` : ""}
       ${x.gehaald ? "" : `<div class="balkje"><span style="width:${pct}%"></span></div>`}</div>
     <span class="tk-punten">+${esc(x.punten || 0)}</span>
@@ -207,7 +216,7 @@ function tekenUitdagingen() {
   <main>
     ${p.dubbel ? `<div class="u-dubbel">2× ${esc(p.naam || "Speciale dag")}: dubbele uitdagingen en punten</div>` : ""}
     <div class="schakel"><button class="${tab === "dag" ? "aan" : ""}" data-ut="dag">Vandaag</button><button class="${tab === "week" ? "aan" : ""}" data-ut="week">Deze week</button></div>
-    <div class="sub u-eind">${p.eind ? `Nieuwe uitdagingen ${esc(datumTekst(p.eind))}` : ""} · saldo ${esc(u.saldo ?? 0)} punten</div>
+    <div class="sub u-eind">${p.eind ? `Nieuwe uitdagingen ${esc(datumTekst(p.eind))}` : ""} · saldo ${esc(u.saldo ?? staat.data.trofeeen?.saldo ?? 0)} punten</div>
     ${p.games.map((gg) => { const g = gameVan(gg.game_id); return `<section class="paneel ugame">
       <div class="ug-kop">${g ? gameChip(g) : `<b>${esc(gg.naam || "")}</b>`}<span class="sub">${gg.items.filter((x) => x.gehaald).length} van ${gg.items.length}</span></div>
       ${gg.items.map(uitdagingRij).join("")}
