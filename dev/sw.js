@@ -9,6 +9,7 @@ const BESTANDEN = [
   "stats.js",
   "carriere.js",
   "kampioenschap.js",
+  "spec2.js",
   "jszip.min.js",
   "manifest.webmanifest",
   "icons/icon-192.png",

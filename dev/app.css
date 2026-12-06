@@ -682,3 +682,120 @@ body.tabs-weg .tabs { transform: translateY(calc(-100% - var(--kop-h, 64px))); o
 .gchip.x { border-color: rgba(255, 63, 216, .55); padding-right: 6px; }
 .gchip.x .gc-cover { display: grid; place-items: center; color: #FF3FD8; font-weight: 900; font-size: 13px; background: rgba(255, 63, 216, .15); }
 .gchip.x .xlabel { margin-left: 0; }
+
+/* ============================================================
+   SPEC II (companion 2.0-dev)
+   ============================================================ */
+/* ---------- Achtergrond uit de pc-app ---------- */
+#bg {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background-size: cover; background-repeat: no-repeat;
+  background-position: var(--bg-x, 50%) var(--bg-y, 50%);
+}
+#bg::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--achtergrond) 55%, transparent) 0%, color-mix(in srgb, var(--achtergrond) 35%, transparent) 35%, color-mix(in srgb, var(--achtergrond) 70%, transparent) 100%);
+}
+/* Liggend scherm (tablet): de hele foto past, gewoon midden */
+
+body.met-bg { background-image: none; }
+body.met-bg .paneel,
+body.met-bg .carriere-banner,
+body.met-bg .schakel {
+  background-color: color-mix(in srgb, var(--paneel) 72%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+body.met-bg .carriere-banner { background-image: radial-gradient(ellipse 80% 140% at 0% 0%, color-mix(in srgb, var(--accent) 40%, transparent), transparent 70%); }
+body.met-bg .kop { background: color-mix(in srgb, var(--achtergrond) 62%, transparent); }
+
+/* ---------- Thema met vlag (Puntenwinkel) ---------- */
+body.vlag .titel {
+  background: var(--vlag); -webkit-background-clip: text; background-clip: text; color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gloed) 70%, transparent));
+}
+body.vlag .kop { border-bottom: 0; }
+body.vlag .kop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--vlag-lijn); }
+body.vlag .carriere-banner { border-image: var(--vlag-lijn) 1; border-radius: 0; }
+body.vlag-beweegt .kop::after { background-size: 200% 100%; animation: vlag-schuif 6s linear infinite; }
+@keyframes vlag-schuif { to { background-position: 200% 0; } }
+@media (prefers-reduced-motion: reduce) { body.vlag-beweegt .kop::after { animation: none; } }
+
+/* ---------- Extra autogegevens ---------- */
+.xchips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.xchip-b {
+  padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--rand); background: var(--vlak);
+}
+.xchip-b.ja { border-color: color-mix(in srgb, #4ADE80 60%, transparent); color: #BBF7D0; }
+.xchip-b.nee { color: var(--tekst-zacht); opacity: .75; }
+
+/* ---------- Trofeeën ---------- */
+.trofee-banner .kb-beker { color: #FBBF24; }
+.trofee-banner .kb-beker svg, .tbeker svg { width: 34px; height: 34px; }
+.tb-tel { display: inline-block; min-width: 18px; margin-left: 4px; padding: 0 5px; border-radius: 6px; font-weight: 700; color: #000; background: var(--tk); text-align: center; }
+.tniveau { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px; margin-bottom: 12px; }
+.tn-niv, .tn-saldo { display: flex; flex-direction: column; align-items: center; }
+.tn-niv small, .tn-saldo small { font-size: 11px; letter-spacing: .14em; color: var(--tekst-zacht); }
+.tn-niv b { font-size: 34px; color: var(--accent-licht); text-shadow: 0 0 12px var(--gloed); }
+.tn-saldo b { font-size: 22px; color: var(--goud); }
+.tn-tel { grid-column: 1 / -1; display: flex; justify-content: space-around; flex-wrap: wrap; gap: 4px 10px; padding-top: 8px; border-top: 1px solid var(--rand); margin-top: 6px; font-weight: 700; }
+.tn-tel span { display: inline-flex; align-items: center; gap: 3px; color: var(--tk); }
+.tn-tel .tbeker svg { width: 18px; height: 18px; }
+.balkje { height: 6px; margin-top: 6px; border-radius: 99px; background: var(--vlak-hover); overflow: hidden; }
+.balkje.groot { height: 10px; margin-top: 0; }
+.balkje span { display: block; height: 100%; border-radius: inherit; background: var(--accent); box-shadow: 0 0 8px var(--gloed); }
+.schakel.scrolbaar { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.schakel.scrolbaar button { white-space: nowrap; }
+.schakel .tel { opacity: .6; font-size: 12px; }
+.tkaarten { display: grid; gap: 8px; }
+@media (min-width: 900px) { .tkaarten { grid-template-columns: 1fr 1fr; } }
+.tkaart {
+  display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px;
+  border: 1px solid var(--rand); border-radius: 12px; background: color-mix(in srgb, var(--paneel) 78%, transparent);
+}
+body.met-bg .tkaart { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.tkaart:not(.behaald) .tbeker { filter: grayscale(1); opacity: .45; }
+.tkaart.behaald { border-color: color-mix(in srgb, var(--tk, var(--accent)) 40%, var(--rand)); }
+.tbeker { width: 44px; height: 44px; display: grid; place-items: center; color: var(--tk); font-size: 22px; font-weight: 900; }
+.tkaart .tbeker { border-radius: 50%; background: color-mix(in srgb, var(--tk) 14%, transparent); }
+.tk-tekst { min-width: 0; }
+.tk-tekst .naam { font-weight: 700; }
+.tk-tekst .sub { font-size: 13px; }
+.tk-datum { font-size: 12px; color: var(--tekst-zacht); margin-top: 3px; }
+.tk-punten { font-weight: 800; color: var(--goud); font-size: 14px; }
+
+/* ---------- Uitdagingen ---------- */
+.ub-icoon { font-size: 30px; color: #22D3EE; font-weight: 900; }
+.uitdaging-banner.dubbel { border-color: #FBBF24; box-shadow: 0 0 18px color-mix(in srgb, #FBBF24 45%, transparent); }
+.uitdaging-banner.dubbel .ub-icoon { color: #FBBF24; }
+.u-dubbel { margin-bottom: 12px; padding: 10px 14px; border-radius: 12px; font-weight: 800; color: #000;
+  background: linear-gradient(90deg, #FBBF24, #F472B6); text-align: center; }
+.u-eind { margin: -4px 0 12px; font-size: 13px; }
+.ugame { padding: 10px 12px; margin-bottom: 12px; }
+.ug-kop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.urij { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rand); }
+.urij:first-of-type { border-top: 0; }
+.u-vink { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--rand-sterk); display: grid; place-items: center; font-weight: 900; font-size: 13px; }
+.urij.gehaald .u-vink { background: #4ADE80; border-color: #4ADE80; color: #000; }
+.urij.gehaald .naam { color: var(--tekst-zacht); text-decoration: line-through; }
+.u-tekst .naam { font-weight: 600; }
+.u-tekst .sub { font-size: 13px; }
+
+/* Detailschermen: donkerder, de foto schemert er nog net door */
+body.met-bg .detailscherm { background: color-mix(in srgb, var(--achtergrond) 84%, transparent); }
+/* Home met achtergrond: bovenin ruimte voor de foto (coureur), banners
+   compacter en glaziger; op de tablet een kolom links zoals het
+   hoofdmenu op de pc, de foto rechts vrij. */
+body.met-bg main.home { padding-top: max(14px, 24vh); }
+body.met-bg main.home .carriere-banner,
+body.met-bg main.home .wrapped-banner { margin-bottom: 10px; padding-top: 8px; padding-bottom: 8px;
+  background-color: color-mix(in srgb, var(--paneel) 52%, transparent); }
+body.met-bg main.home .wb-tekst b { font-size: 16px; }
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  body.met-bg main.home { padding-top: 24px; max-width: 520px; margin: 0; }
+}
+.tn-tel small { color: var(--tekst-zacht); font-weight: 500; font-size: 12px; }
+.tn-midden .sub { margin-top: 6px; font-size: 13px; }
+.tn-tel { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
+.tn-tel span { flex-direction: column; justify-content: center; font-size: 18px; }
