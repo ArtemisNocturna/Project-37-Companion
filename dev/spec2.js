@@ -110,6 +110,10 @@ function autoExtrasHTML(a) {
   return blokken.join("");
 }
 
+// ---------- Iconen (2.0-dev.2, Ruby koos medaille A en kalender B) ----------
+const MEDAILLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l3 6M16 3l-3 6M6 3h4M14 3h4"/><circle cx="12" cy="15" r="5.5"/><path d="M12 12.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 14.3l2-.3z" fill="currentColor"/></svg>';
+const KALENDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 15l2 2 4-4"/></svg>';
+
 // ---------- Trofeeën ----------
 const TIER = { brons: ["Brons", "#D08A4E"], zilver: ["Zilver", "#CBD5E1"], goud: ["Goud", "#FBBF24"], platina: ["Platina", "#A5F3FC"] };
 
@@ -117,7 +121,7 @@ function trofeeData(d) { return d && d.trofeeen && Array.isArray(d.trofeeen.groe
 
 function bekerSVG(tier, geheim = false) {
   const k = (TIER[tier] || TIER.brons)[1];
-  return `<span class="tbeker t-${esc(tier)}" style="--tk:${k}">${geheim ? "?" : ICOON.beker}</span>`;
+  return `<span class="tbeker t-${esc(tier)}" style="--tk:${k}">${geheim ? "?" : MEDAILLE}</span>`;
 }
 
 function trofeeBanner(d) {
@@ -126,7 +130,7 @@ function trofeeBanner(d) {
   const tel = t.telling || {};
   const chips = ["platina", "goud", "zilver", "brons"].map((k) => `<span class="tb-tel" style="--tk:${TIER[k][1]}">${tel[k] || 0}</span>`).join("");
   return `<button class="carriere-banner trofee-banner" data-ga="#/trofeeen">
-    <span class="kb-beker">${ICOON.beker}</span>
+    <span class="kb-beker">${MEDAILLE}</span>
     <span class="wb-tekst"><b>TROFEEËN</b><small>Niveau ${esc(t.niveau?.nummer ?? 1)} · ${esc(tel.behaald || 0)} van ${esc(tel.totaal || 0)} · ${chips}</small></span>
     <span class="wb-pijl">›</span>
   </button>`;
@@ -189,7 +193,7 @@ function uitdagingBanner(d) {
   const klaar = alle.filter((x) => x.gehaald).length;
   const dubbel = u.dag?.dubbel;
   return `<button class="carriere-banner uitdaging-banner${dubbel ? " dubbel" : ""}" data-ga="#/uitdagingen">
-    <span class="kb-beker ub-icoon">${dubbel ? "2×" : "◎"}</span>
+    <span class="kb-beker ub-icoon">${KALENDER}${dubbel ? '<span class="ub-2x">2×</span>' : ""}</span>
     <span class="wb-tekst"><b>UITDAGINGEN</b><small>${dubbel ? `${esc(u.dag.naam || "Speciale dag")}: dubbele punten · ` : ""}vandaag ${klaar} van ${alle.length} gehaald</small></span>
     <span class="wb-pijl">›</span>
   </button>`;

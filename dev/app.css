@@ -787,7 +787,7 @@ body.met-bg .detailscherm { background: color-mix(in srgb, var(--achtergrond) 84
 /* Home met achtergrond: bovenin ruimte voor de foto (coureur), banners
    compacter en glaziger; op de tablet een kolom links zoals het
    hoofdmenu op de pc, de foto rechts vrij. */
-body.met-bg main.home { padding-top: max(14px, 24vh); }
+/* 2.0-dev.2: geen lege ruimte bovenin meer (Ruby: banners stonden te laag) */
 body.met-bg main.home .carriere-banner,
 body.met-bg main.home .wrapped-banner { margin-bottom: 10px; padding-top: 8px; padding-bottom: 8px;
   background-color: color-mix(in srgb, var(--paneel) 52%, transparent); }
@@ -800,3 +800,7 @@ body.met-bg main.home .wb-tekst b { font-size: 16px; }
 .tn-tel { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; }
 .tn-tel span { flex-direction: column; justify-content: center; font-size: 18px; }
 .u-icoon { font-size: 15px; }
+/* 2.0-dev.2: kalender-icoon bij Uitdagingen */
+.ub-icoon { position: relative; font-size: 13px; }
+.ub-icoon svg { width: 38px; height: 38px; }
+.ub-2x { position: absolute; right: -2px; bottom: 0; padding: 0 4px; border-radius: 6px; background: #FBBF24; color: #000; font-weight: 900; }
