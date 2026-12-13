@@ -58,7 +58,7 @@ function openGroepen(g, tab) {
 
 const abcNl = (a, b) => a.localeCompare(b, "nl", { numeric: true, sensitivity: "base" });
 
-// Groepen van minstens 2; losse items staan gewoon tussen de groepen.
+// Elk merk / elke klasse / elk circuit een groep, ook met één item (dev.4).
 // Uitkomst: [{key, naam, info, items}] op A-Z, of null bij 'uit'.
 function maakGroepen(g, tab, lijst) {
   const wijze = groepWijze(g, tab);
@@ -109,7 +109,7 @@ function opSchermVolgorde(g, tab, lijst) {
 function groepBalkHTML(g, tab, groepen) {
   if (tab !== "autos" && tab !== "circuits") return "";
   const wijze = groepWijze(g, tab);
-  const echte = (groepen || []).filter((gr) => gr.items.length > 1);
+  const echte = groepen || [];
   const open = openGroepen(g, tab);
   const allesOpen = zoektOfFiltert(g, tab) || (echte.length && echte.every((gr) => open.has(gr.key)));
   return `<span class="gb-tekst">Groeperen</span>
@@ -134,13 +134,12 @@ function groepLijstHTML(g, tab, groepen, rij) {
   const gekozen = String(route().id || "");
   let html = "";
   for (const gr of groepen) {
-    if (gr.items.length === 1) { html += rij(gr.items[0], null); continue; }
     // Staat er iets open in deze groep (tablet), dan de groep ook open
     const isOpen = alles || open.has(gr.key) || gr.items.some((x) => String(x.id) === gekozen);
     html += groepKopHTML(gr, isOpen);
     if (!isOpen) continue;
     html += `<div class="groepinhoud">${gr.items.map((x) =>
-      rij(x, tab === "circuits" ? (tekst(x.layout) || "Standaard") : wijze === "merk" ? modelNaam(x) : null)).join("")}</div>`;
+      rij(x, tab === "circuits" ? (tekst(x.layout) || tekst(x.circuit)) : wijze === "merk" ? modelNaam(x) : null)).join("")}</div>`;
   }
   return html;
 }
