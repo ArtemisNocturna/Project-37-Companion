@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "2.0-dev.2";
+const COMPANION_VERSIE = "2.0-dev.3";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -20,6 +20,7 @@ const HOOGSTE_VERSIE = 2;
 
 // Velden in het infovenster van een auto (zelfde als de pc-app)
 const AUTO_INFO = [
+  ["merk", "Merk"],
   ["vermogen", "Vermogen"],
   ["koppel", "Koppel"],
   ["gewicht", "Gewicht"],
@@ -252,6 +253,7 @@ function zetThema(thema) {
   const kleur = (thema && thema.achtergrond) || "#030206";
   $('meta[name="theme-color"]').setAttribute("content", kleur);
   zetVlag(thema);
+  zetRanden(thema);
 }
 
 // Extra gegevens die de schermen vaak nodig hebben, één keer uitrekenen
@@ -277,7 +279,7 @@ function bereidVoor(data) {
     g.autos.sort((a, b) => abc(tekst(a.naam), tekst(b.naam)));
     g.circuits.sort((a, b) => abc(circuitTitel(a.circuit, a.layout), circuitTitel(b.circuit, b.layout)));
     for (const a of g.autos) {
-      a._zoek = norm([a.naam, a.klasse, a.categorie, a.jaartal].join(" "));
+      a._zoek = norm([a.naam, a.merk, a.klasse, a.categorie, a.jaartal].join(" "));
       a._garage = garageStand(g, a);
     }
     for (const c of g.circuits) c._garage = bezit(c) ? "garage" : "niet";
@@ -762,14 +764,14 @@ function tekenJaar(r) {
 function filters(g, tab) {
   const key = `${g.id}|${tab}`;
   if (!staat.filters[key]) {
-    staat.filters[key] = { zoek: "", klasse: new Set(), categorie: new Set(), land: new Set(), bezit: "alle", fav: false, status: "actief" };
+    staat.filters[key] = { zoek: "", merk: new Set(), klasse: new Set(), categorie: new Set(), land: new Set(), bezit: "alle", fav: false, status: "actief" };
   }
   return staat.filters[key];
 }
 
 function aantalFilters(f, tab) {
   if (tab === "lbs") return f.status !== "actief" ? 1 : 0;
-  return f.klasse.size + f.categorie.size + f.land.size + (f.bezit !== "alle") + (f.fav ? 1 : 0);
+  return f.merk.size + f.klasse.size + f.categorie.size + f.land.size + (f.bezit !== "alle") + (f.fav ? 1 : 0);
 }
 
 function gefilterd(g, tab) {
@@ -779,6 +781,7 @@ function gefilterd(g, tab) {
   if (tab === "autos") {
     return g.autos.filter((a) =>
       pastZoek(a._zoek) &&
+      (!f.merk.size || f.merk.has(merkVan(a) || "Zonder merk")) &&
       (!f.klasse.size || f.klasse.has(tekst(a.klasse))) &&
       (!f.categorie.size || f.categorie.has(tekst(a.categorie))) &&
       (f.bezit === "alle" || f.bezit === a._garage) &&
@@ -812,7 +815,9 @@ function openFilters(g, tab) {
   // Gekozen waarden bovenaan; bij veel waarden een zoekveldje.
   const gekozenTekst = (set) => (set.size ? `${set.size} gekozen` : "alle");
   const chipGroep = (naam, veld, set) => {
-    const w = waarden(items, veld);
+    const w = veld === "merk"
+      ? [...new Set(items.map((a) => merkVan(a) || "Zonder merk"))].sort((a, b) => a.localeCompare(b, "nl", { numeric: true }))
+      : waarden(items, veld);
     if (!w.length) return "";
     const volgorde = [...w.filter((v) => set.has(v)), ...w.filter((v) => !set.has(v))];
     return `<div class="groep inklap" data-groep="${veld}">
@@ -832,7 +837,7 @@ function openFilters(g, tab) {
   if (tab === "lbs") {
     inhoud = keuze("Leaderboards", "status", [["actief", "Actief"], ["archief", "Archief"], ["alle", "Alle"]]);
   } else {
-    inhoud = (tab === "autos" ? chipGroep("Klasse", "klasse", f.klasse) : chipGroep("Land", "land", f.land)) +
+    inhoud = (tab === "autos" ? chipGroep("Merk", "merk", f.merk) + chipGroep("Klasse", "klasse", f.klasse) : chipGroep("Land", "land", f.land)) +
       chipGroep("Categorie", "categorie", f.categorie) +
       (tab === "autos"
         ? keuze("Garage", "bezit", g.garage_stap
@@ -883,7 +888,7 @@ function openFilters(g, tab) {
     } else if ("fav" in el.dataset) {
       f.fav = !f.fav; el.classList.toggle("aan");
     } else if ("wis" in el.dataset) {
-      f.klasse.clear(); f.categorie.clear(); f.land.clear(); f.bezit = "alle"; f.fav = false; f.status = "actief";
+      f.merk.clear(); f.klasse.clear(); f.categorie.clear(); f.land.clear(); f.bezit = "alle"; f.fav = false; f.status = "actief";
       sluit();
     } else if ("sluit" in el.dataset) sluit();
   };
@@ -917,6 +922,7 @@ function tekenGame(r) {
           <input class="zoek" type="search" placeholder="${zoekHint}" value="${esc(f.zoek)}" enterkeyhint="search" aria-label="Zoeken">
           <button class="icoonknop" data-filters aria-label="Filters">${ICOON.filter}<span class="badge" hidden></span></button>
         </div>
+        <div class="groepbalk" hidden></div>
         <div class="aantal"></div>
         <div class="paneel lijst"></div>
       </div>
@@ -988,11 +994,18 @@ function tekenLijstDeel(g, tab) {
 
   const el = $(".lijst");
   if (!lijst.length) {
+    const b = $(".groepbalk"); if (b) b.hidden = true;
     el.innerHTML = `<div class="leegtekst">${totaal ? "Niets gevonden met deze zoekopdracht of filters." : `Nog geen ${soort[1]} in deze game.`}</div>`;
     return;
   }
   const gekozen = String(r.id || "");
-  if (tab === "autos") el.innerHTML = lijst.map((a) => autoRij(g, a, gekozen)).join("");
+  // 2.0-dev.3: groeperen (auto's op merk of klasse, circuits per circuit)
+  const groepen = maakGroepen(g, tab, lijst);
+  const balk = $(".groepbalk");
+  if (balk) { balk.hidden = tab !== "autos" && tab !== "circuits"; balk.innerHTML = groepBalkHTML(g, tab, groepen); }
+  if (groepen && tab === "autos") el.innerHTML = groepLijstHTML(g, tab, groepen, (a, kort) => autoRij(g, a, gekozen, kort));
+  else if (groepen && tab === "circuits") el.innerHTML = groepLijstHTML(g, tab, groepen, (c, kort) => circuitRij(g, c, gekozen, kort));
+  else if (tab === "autos") el.innerHTML = lijst.map((a) => autoRij(g, a, gekozen)).join("");
   else if (tab === "circuits") el.innerHTML = lijst.map((c) => circuitRij(g, c, gekozen)).join("");
   else el.innerHTML = lijst.map((lb) => lbRij(g, lb, gekozen)).join("");
   activeerPlaatjes(el);
@@ -1015,18 +1028,18 @@ function circuitSub(c) {
   return [c.land, lengteTekst(c.lengte), tekst(c.jaartal), c.categorie].filter(Boolean).join(" · ");
 }
 
-function autoRij(g, a, gekozen) {
+function autoRij(g, a, gekozen, kort = null) {
   return `<button class="rij ${bezit(a) ? "" : "niet-bezit"} ${String(a.id) === gekozen ? "gekozen" : ""}" data-ga="${esc(pad("g", g.id, "autos", a.id))}">
     ${duim(a.plaatje, "auto")}
-    <div><div class="naam">${esc(a.naam)}</div><div class="sub">${esc(autoSub(a))}</div></div>
+    <div><div class="naam">${esc(kort || a.naam)}</div><div class="sub">${esc(autoSub(a))}</div></div>
     <div class="rechts">${a.mod ? '<span class="label">MOD</span>' : ""}${ICOON.garage(a._garage, garageTekst(g, a._garage))}${a.favoriet ? ICOON.hart : ""}</div>
   </button>`;
 }
 
-function circuitRij(g, c, gekozen) {
+function circuitRij(g, c, gekozen, kort = null) {
   return `<button class="rij ${bezit(c) ? "" : "niet-bezit"} ${String(c.id) === gekozen ? "gekozen" : ""}" data-ga="${esc(pad("g", g.id, "circuits", c.id))}">
     ${duim(c.plaatje, "circuit")}
-    <div><div class="naam">${esc(circuitTitel(c.circuit, c.layout))}</div><div class="sub">${esc(circuitSub(c))}</div></div>
+    <div><div class="naam">${esc(kort || circuitTitel(c.circuit, c.layout))}</div><div class="sub">${esc(kort ? [lengteTekst(c.lengte), tekst(c.jaartal), c.categorie].filter(Boolean).join(" · ") : circuitSub(c))}</div></div>
     <div class="rechts">${c.mod ? '<span class="label">MOD</span>' : ""}${ICOON.garage(c._garage, bezit(c) ? "In bezit" : "Niet in bezit")}${c.favoriet ? ICOON.hart : ""}</div>
   </button>`;
 }
@@ -1119,8 +1132,10 @@ function autoDetail(g, a) {
   return `<div class="detail">
     ${grootPlaatje(a.plaatje, "auto")}
     <h2>${esc(a.naam)} ${a.favoriet ? ICOON.hart : ""}</h2>
+    ${voorheenTekst(a, "auto") ? `<div class="voorheen">${esc(voorheenTekst(a, "auto"))}</div>` : ""}
     <div class="sub">${esc(sub)}</div>
     ${rijen ? `<dl class="gegevens">${rijen}</dl>` : `<p class="sub" style="margin-top:14px">Nog geen extra info voor deze auto.</p>`}
+    ${vroegerHTML(a, "auto")}
     ${autoExtrasHTML(a)}
     ${tijden.length ? `<div class="kopje">Op leaderboards</div>${tijden.map(([lb, t]) => `
       <button class="koppeling" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}">
@@ -1138,7 +1153,9 @@ function circuitDetail(g, c) {
   return `<div class="detail">
     ${grootPlaatje(c.plaatje, "circuit")}
     <h2>${esc(circuitTitel(c.circuit, c.layout))} ${c.favoriet ? ICOON.hart : ""}</h2>
+    ${voorheenTekst(c, "circuit") ? `<div class="voorheen">${esc(voorheenTekst(c, "circuit"))}</div>` : ""}
     <dl class="gegevens">${rijen}</dl>
+    ${vroegerHTML(c, "circuit")}
     ${lbs.length ? `<div class="kopje">Leaderboards op dit circuit</div>${lbs.map((lb) => `
       <button class="koppeling" data-ga="${esc(pad("g", g.id, "lbs", lb.id))}">
         <span>${esc(lb.naam)}${lb.gearchiveerd ? ' <span class="label">ARCHIEF</span>' : ""}</span>
@@ -1312,7 +1329,7 @@ document.addEventListener("touchend", (e) => {
   const r = route();
   if (detail) {
     const g = game(r.game);
-    const lijst = gefilterd(g, r.tab);
+    const lijst = opSchermVolgorde(g, r.tab, gefilterd(g, r.tab));
     const i = lijst.findIndex((x) => String(x.id) === String(r.id)) + (dx < 0 ? 1 : -1);
     if (i < 0 || i >= lijst.length) { melding(dx < 0 ? "Dit is de laatste" : "Dit is de eerste"); return; }
     staat.schuif = dx < 0 ? "links" : "rechts";
