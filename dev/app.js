@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "2.0-dev.4";
+const COMPANION_VERSIE = "2.0-dev.5";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -1112,7 +1112,7 @@ function detailHTML(g, tab, id) {
 
 function grootPlaatje(plaatje, soort) {
   const cls = soort === "circuit" ? "groot circuit" : "groot";
-  return plaatje ? `<div class="${cls}" data-img="${esc(plaatje)}"></div>` : `<div class="${cls} leeg">${plaatsvervanger(soort)}</div>`;
+  return plaatje ? `<div class="${cls}" data-img="${esc(plaatje)}" role="button" tabindex="0" aria-label="Foto op volledig scherm"></div>` : `<div class="${cls} leeg">${plaatsvervanger(soort)}</div>`;
 }
 
 function autoDetail(g, a) {
