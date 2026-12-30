@@ -995,6 +995,14 @@ body.randen .knop.neon { background-color: var(--glas-knop); background-image: v
 .lb-rij.podium :is(.pos, .k-pos) { color: var(--m-licht); font-size: 19px; }
 .lb-rij.podium:active { filter: brightness(1.15); }
 
+/* Nieuwste tijd: groen streepje links, zoals op de pc (2.0-dev.7) */
+.lb-rij.nieuwste { position: relative; }
+.lb-tabel .lb-rij.nieuwste:not(.podium) { background-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lb-rij.nieuwste::before {
+  content: ""; position: absolute; left: 4px; top: 9px; bottom: 9px; width: 4px; border-radius: 2px;
+  background: #4ADE80; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+}
+
 @media (hover: hover) {
   .icoonknop:hover, .knop:hover, .koppeling:hover { background-color: color-mix(in srgb, var(--accent) 34%, var(--paneel)); background-image: var(--glans); }
   .lb-rij.podium:hover { filter: brightness(1.12); }
