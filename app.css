@@ -247,8 +247,6 @@ main { padding: 14px 14px calc(24px + var(--bodem)); max-width: 1400px; margin: 
 }
 .lb-rij + .lb-rij { border-top: 1px solid color-mix(in srgb, var(--accent-licht) 8%, transparent); }
 .lb-rij:active { background: var(--vlak-hover); }
-.lb-rij.eerste { background: color-mix(in srgb, var(--accent) 70%, transparent); }
-.lb-rij.eerste .sub, .lb-rij.eerste .delta { color: #f3e8ff; }
 .lb-rij.gebumpt { opacity: .45; }
 .lb-rij .pos { font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
 .lb-rij .auto { font-weight: 650; overflow-wrap: anywhere; }
@@ -256,7 +254,6 @@ main { padding: 14px 14px calc(24px + var(--bodem)); max-width: 1400px; margin: 
 .lb-rij .tijd { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .lb-rij .delta { text-align: right; color: var(--tekst-zacht); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .lb-rij .status { color: var(--accent-licht); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
-.lb-rij.eerste .status { color: #fff; }
 .lb-rij .opm { grid-column: 2 / -1; color: var(--tekst-zacht); font-size: 12.5px; font-style: italic; }
 .lb-rij .rondes { grid-column: 2 / -1; color: var(--tekst-zacht); font-size: 12px; font-variant-numeric: tabular-nums; }
 
@@ -305,7 +302,7 @@ main { padding: 14px 14px calc(24px + var(--bodem)); max-width: 1400px; margin: 
   .tegel:hover { border-color: var(--accent); box-shadow: 0 0 18px color-mix(in srgb, var(--gloed) 40%, transparent); }
   .rij:not(.gekozen):hover { background: var(--vlak-hover); }
   .koppeling:hover { background: var(--vlak-hover); }
-  .lb-rij:not(.eerste):hover { background: var(--vlak-hover); }
+  .lb-rij:not(.podium):hover { background: var(--vlak-hover); }
 }
 
 /* Volgorde van de games */
@@ -885,3 +882,128 @@ body.randen .gk-pijl { color: var(--tekst); }
 .fotoscherm.gedraaid .fotoknop.dicht { top: auto; bottom: calc(12px + env(safe-area-inset-bottom)); }
 .fotoscherm.gedraaid .fotoknop.draai { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
 @media (prefers-reduced-motion: reduce) { .fotoscherm img.vloeiend { transition: none; } }
+
+/* ============================================================
+   2.0.2: neon glasglans en podiumkleuren (pc 2.0.1b en 2.0.1f)
+   ============================================================
+   Alleen lagen bovenop de achtergrondkleur, zodat elk thema (ook een
+   eigen kleur) vanzelf klopt. Zelfde verlopen als ui_qt/theme.py:
+   --glans = knoppen en regels (theme.gloss), --glans-vlak = grote
+   vlakken (theme.panel_glass). Nieuwe onderdelen: gebruik deze. */
+:root {
+  --glans: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-licht) 24%, transparent) 0%, color-mix(in srgb, var(--accent-licht) 10%, transparent) 48%,
+    color-mix(in srgb, var(--accent-licht) 3%, transparent) 52%, transparent 100%);
+  --glans-fel: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-licht) 50%, transparent) 0%, color-mix(in srgb, var(--accent-licht) 20%, transparent) 48%,
+    color-mix(in srgb, var(--accent-licht) 5%, transparent) 52%, transparent 100%);
+  /* In px begrensd: een lijst van 1000 auto's is heel lang */
+  --glans-vlak: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent) 34%, transparent) 0, color-mix(in srgb, var(--accent) 17%, transparent) min(10%, 56px),
+    color-mix(in srgb, var(--accent) 5%, transparent) min(38%, 220px), transparent 100%);
+  --glans-veld: linear-gradient(0deg, color-mix(in srgb, var(--accent-licht) 14%, transparent), color-mix(in srgb, var(--accent-licht) 4%, transparent));
+  --rand-glas: color-mix(in srgb, var(--accent-licht) 32%, transparent);
+  --rand-glas-boven: color-mix(in srgb, var(--accent-licht) 62%, transparent);
+  --glas-knop: color-mix(in srgb, var(--paneel) 82%, transparent);
+}
+
+/* Grote vlakken */
+.paneel, .glas, .tkaart, .c-save, .venster, #toast { background-image: var(--glans-vlak); border-color: var(--rand-glas); border-top-color: var(--rand-glas-boven); }
+.glas { background-color: color-mix(in srgb, var(--paneel) 86%, transparent); }
+#toast { border-color: var(--accent); }
+#toast.fout { border-color: var(--fout); }
+.fenna-blok { border-color: #A855F7; }
+.tkaart.behaald { border-color: color-mix(in srgb, var(--tk, var(--accent)) 40%, var(--rand)); }
+
+/* Balken */
+.tabs, .schakel { background-image: var(--glans); border-color: var(--rand-glas); border-top-color: var(--rand-glas-boven); }
+.kop { background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 60%, transparent); }
+body.met-bg .kop { background-image: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 60%, transparent); }
+
+/* Knoppen */
+.icoonknop, .knop, .koppeling, .gb-alles, .c-beker, .groep.inklap {
+  background-color: var(--glas-knop); background-image: var(--glans);
+  border-color: var(--rand-glas); border-top-color: var(--rand-glas-boven);
+}
+.chip { background-color: color-mix(in srgb, var(--paneel) 55%, transparent); background-image: var(--glans); }
+.icoonknop:active, .knop:active, .koppeling:active { background-color: color-mix(in srgb, var(--accent) 45%, var(--paneel)); background-image: var(--glans-fel); }
+.knop.neon {
+  background-color: color-mix(in srgb, var(--accent) 24%, var(--paneel)); color: var(--tekst);
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--accent-licht) 32%, transparent) 0%, color-mix(in srgb, var(--accent) 34%, transparent) 48%,
+    color-mix(in srgb, var(--accent) 14%, transparent) 52%, transparent 100%);
+  border-color: color-mix(in srgb, var(--accent-licht) 85%, transparent);
+}
+.knop.neon:active { background-color: var(--accent); }
+
+/* Gekozen: de accentkleur met een felle weerschijn */
+.tab.actief, .chip.aan, .schakel button.aan { background-color: var(--accent); background-image: var(--glans-fel); }
+.tab.actief, .schakel button.aan { box-shadow: 0 0 14px color-mix(in srgb, var(--gloed) 55%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--accent-licht) 70%, transparent); }
+.rij.gekozen {
+  background: linear-gradient(180deg,
+    color-mix(in srgb, color-mix(in srgb, var(--accent) 60%, var(--accent-licht)) 60%, transparent) 0%, color-mix(in srgb, var(--accent) 50%, transparent) 48%,
+    color-mix(in srgb, var(--accent) 40%, transparent) 52%, color-mix(in srgb, var(--accent) 30%, transparent) 100%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent-licht) 55%, transparent);
+}
+.rij.gekozen .sub, .rij.gekozen .rechts { color: var(--tekst); }
+.groepkop { background-image: var(--glans); }
+.voortgang i, .balkje span, .c-balk span { background-image: linear-gradient(180deg, rgba(255,255,255,.45), rgba(255,255,255,.08) 50%, transparent 55%); }
+
+/* Invoervakken: glas dat iets verzonken ligt (glans onderaan) */
+.zoek, .gzoek { background-image: var(--glans-veld); }
+
+/* Banners op het startscherm */
+.carriere-banner { border-color: var(--rand-glas); border-top-color: var(--rand-glas-boven); }
+.carriere-banner, body.met-bg .carriere-banner {
+  background-image: var(--glans), radial-gradient(ellipse 80% 140% at 0% 0%, color-mix(in srgb, var(--accent) 42%, transparent), transparent 70%);
+}
+.eregalerij { border-color: var(--goud) !important; }
+.uitdaging-banner.dubbel { border-color: #FBBF24; }
+
+/* Vlagthema's: gekozen blijft in de vlag, nu ook met glans */
+body.randen .tab.actief, body.randen .chip.aan { background: linear-gradient(180deg, rgba(255,255,255,.34), rgba(255,255,255,.12) 48%, transparent 52%), var(--vul-vlag); }
+body.randen .rij.gekozen { background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06) 48%, transparent 52%), var(--vul-vlag-zacht); box-shadow: none; }
+
+body.randen .knop.neon { background-color: var(--glas-knop); background-image: var(--glans); }
+
+/* Geopend item op de telefoon: een echt glazen vlak met ruimte eromheen */
+.detailscherm main { padding-left: 10px; padding-right: 10px; }
+.detailscherm .paneel {
+  border: 1px solid var(--rand-glas); border-top-color: var(--rand-glas-boven);
+  background-color: color-mix(in srgb, var(--paneel) 72%, transparent); background-image: var(--glans-vlak);
+}
+.detailscherm .detail { padding: 14px 10px 16px; }
+.detailscherm .lb-tabel { margin-left: -4px; margin-right: -4px; }
+.detailscherm .lb-tabel .lb-rij { grid-template-columns: 26px 1fr auto; column-gap: 8px; }
+
+/* ---------- Podium: glas in de medaillekleur, witte tekst ---------- */
+.lb-tabel { display: grid; gap: 4px; }
+.lb-rij, .lb-rij + .lb-rij { border: 1px solid transparent; }
+.lb-tabel .lb-rij:nth-child(even):not(.podium) { background-color: rgba(255,255,255,.035); }
+.lb-tabel .lb-rij:not(.podium):active { background-color: var(--vlak-hover); }
+.lb-rij.p1 { --m-licht: #FFE58A; --m-midden: #F2BE33; --m-donker: #B98313; }
+.lb-rij.p2 { --m-licht: #F4F7FB; --m-midden: #BEC7D4; --m-donker: #8791A1; }
+.lb-rij.p3 { --m-licht: #F0B487; --m-midden: #C97C42; --m-donker: #8A4C20; }
+.lb-rij.podium {
+  border-color: color-mix(in srgb, var(--m-licht) 75%, transparent); color: #fff;
+  background: linear-gradient(180deg,
+    color-mix(in srgb, var(--m-midden) 62%, transparent) 0%, color-mix(in srgb, var(--m-midden) 46%, transparent) 48%,
+    color-mix(in srgb, var(--m-donker) 52%, transparent) 52%, color-mix(in srgb, var(--m-donker) 44%, transparent) 100%), var(--paneel);
+  text-shadow: 0 1px 2px rgba(0,0,0,.55);
+}
+.lb-rij.podium :is(.sub, .delta, .status, .rondes, .opm) { color: #fff; }
+.lb-rij.podium :is(.pos, .k-pos) { color: var(--m-licht); font-size: 19px; }
+.lb-rij.podium:active { filter: brightness(1.15); }
+
+/* Nieuwste tijd: groen streepje links, zoals op de pc (2.0.2) */
+.lb-rij.nieuwste { position: relative; }
+.lb-tabel .lb-rij.nieuwste:not(.podium) { background-color: color-mix(in srgb, var(--accent) 28%, transparent); }
+.lb-rij.nieuwste::before {
+  content: ""; position: absolute; left: 4px; top: 9px; bottom: 9px; width: 4px; border-radius: 2px;
+  background: #22A957; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+}
+
+@media (hover: hover) {
+  .icoonknop:hover, .knop:hover, .koppeling:hover { background-color: color-mix(in srgb, var(--accent) 34%, var(--paneel)); background-image: var(--glans); }
+  .lb-rij.podium:hover { filter: brightness(1.12); }
+}

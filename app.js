@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "2.0.1";
+const COMPANION_VERSIE = "2.0.2";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -1171,7 +1171,18 @@ function snelheid(lengteKm, gemMs, eenheid) {
   return eenheid === "kmh" ? kmu : kmu / KM_PER_MIJL;
 }
 
+// De laatst toegevoegde tijd, zoals de pc (geïmporteerde tellen niet mee)
+function nieuwsteTijd(lb) {
+  let beste = null, ms = 0;
+  for (const t of lb.tijden) {
+    const d = t.geimporteerd ? 0 : Date.parse(t.datum) || 0;
+    if (d > ms) { ms = d; beste = t; }
+  }
+  return beste;
+}
+
 function lbDetail(g, lb) {
+  const nieuwste = nieuwsteTijd(lb);
   const { circuit, titel } = lbCircuit(g, lb);
   const qualy = lb.soort === "qualy";
   const eenheid = lb.eenheid === "kmh" ? "kmh" : "mph";
@@ -1212,10 +1223,10 @@ function lbDetail(g, lb) {
     }
     const auto = t.auto_id != null ? g._autoOpId.get(String(t.auto_id)) : g._autoOpNaam.get(norm(t.auto));
     const sub = [status, t.klasse, datumTekst(t.datum, false)].filter(Boolean).join("  ·  ");
-    const cls = ["lb-rij", pos === 1 ? "eerste" : "", qualy && grid && pos > grid ? "gebumpt" : ""].join(" ");
+    const cls = ["lb-rij", pos >= 1 && pos <= 3 ? `podium p${pos}` : "", qualy && grid && pos > grid ? "gebumpt" : "", t === nieuwste ? "nieuwste" : ""].join(" ");
     const doel = auto ? `data-ga="${esc(pad("g", g.id, "autos", auto.id))}"` : "";
     return `<${auto ? "button" : "div"} class="${cls}" ${doel}>
-      <div class="pos">${pos || "–"}</div>
+      <div class="pos"${t === nieuwste ? ' title="Nieuwste tijd"' : ""}>${pos || "–"}</div>
       <div><div class="auto">${esc(t.auto)}${crossGame(g, t) ? ` <span class="xlabel x${Math.max(0, (g._crossover || []).findIndex((x) => (x.kort || x.naam) === crossGame(g, t))) % 6}">${esc(crossGame(g, t))}</span>` : ""}</div><div class="sub">${esc(sub)}</div></div>
       <div><div class="tijd">${esc(t.tijd || "")}</div><div class="delta">${esc(rechtsOnder || (pos ? "" : "ongeldig"))}</div></div>
       ${Array.isArray(t.rondes) && t.rondes.length ? `<div class="rondes">Rondes: ${t.rondes.map(esc).join("  ")}</div>` : ""}
