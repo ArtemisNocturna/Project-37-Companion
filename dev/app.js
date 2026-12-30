@@ -9,7 +9,7 @@
    ============================================================ */
 "use strict";
 
-const COMPANION_VERSIE = "2.0-dev.5";
+const COMPANION_VERSIE = "2.0-dev.6";
 // De dev-companion staat in de map /dev/ van dezelfde site. Hij gebruikt
 // dezelfde code, maar eigen opslag, zodat dev-data en echte data nooit
 // door elkaar lopen. Bij een release gaat de dev-code naar de hoofdmap.
@@ -1212,7 +1212,7 @@ function lbDetail(g, lb) {
     }
     const auto = t.auto_id != null ? g._autoOpId.get(String(t.auto_id)) : g._autoOpNaam.get(norm(t.auto));
     const sub = [status, t.klasse, datumTekst(t.datum, false)].filter(Boolean).join("  ·  ");
-    const cls = ["lb-rij", pos === 1 ? "eerste" : "", qualy && grid && pos > grid ? "gebumpt" : ""].join(" ");
+    const cls = ["lb-rij", pos >= 1 && pos <= 3 ? `podium p${pos}` : "", qualy && grid && pos > grid ? "gebumpt" : ""].join(" ");
     const doel = auto ? `data-ga="${esc(pad("g", g.id, "autos", auto.id))}"` : "";
     return `<${auto ? "button" : "div"} class="${cls}" ${doel}>
       <div class="pos">${pos || "–"}</div>

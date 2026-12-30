@@ -61,8 +61,10 @@ const abcNl = (a, b) => a.localeCompare(b, "nl", { numeric: true, sensitivity: "
 // Elk merk / elke klasse / elk circuit een groep, ook met één item (dev.4).
 // Uitkomst: [{key, naam, info, items}] op A-Z, of null bij 'uit'.
 function maakGroepen(g, tab, lijst) {
+  // Eerst het tabblad: leaderboards en stats hebben geen groepen (dev.6)
+  if (!GROEP_WIJZEN[tab]) return null;
   const wijze = groepWijze(g, tab);
-  if (wijze === "uit" || tab === "lbs" || tab === "stats") return null;
+  if (wijze === "uit") return null;
   const naamVan = tab === "circuits"
     ? (c) => tekst(c.circuit)
     : wijze === "merk" ? (a) => merkVan(a) || "Zonder merk" : (a) => tekst(a.klasse) || "Zonder klasse";
