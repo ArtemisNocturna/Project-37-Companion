@@ -1000,7 +1000,7 @@ body.randen .knop.neon { background-color: var(--glas-knop); background-image: v
 .lb-tabel .lb-rij.nieuwste:not(.podium) { background-color: color-mix(in srgb, var(--accent) 28%, transparent); }
 .lb-rij.nieuwste::before {
   content: ""; position: absolute; left: 4px; top: 9px; bottom: 9px; width: 4px; border-radius: 2px;
-  background: #4ADE80; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+  background: #2FC76A; box-shadow: 0 0 0 1px rgba(0,0,0,.35);
 }
 
 @media (hover: hover) {
