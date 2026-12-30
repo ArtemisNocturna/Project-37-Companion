@@ -113,7 +113,7 @@ function tekenKampRonde(k, n) {
   const x = k.rondes[n];
   if (!x) { ga(pad("k", k.id, "rondes"), true); return; }
   const rijen = x.uitslag.map((u) => `
-    <div class="lb-rij ${u.pos === 1 && x.klaar ? "eerste" : ""}" style="grid-template-columns:36px 1fr auto">
+    <div class="lb-rij ${x.klaar && u.pos >= 1 && u.pos <= 3 ? `podium p${u.pos}` : ""}" style="grid-template-columns:36px 1fr auto">
       <div class="k-pos">${u.pos}</div>
       <div><div class="auto">${esc(u.naam)} ${u.game ? kLabels(k, [u.game]) : ""}</div><div class="sub">${esc(u.tijd)}</div></div>
       <div class="k-pt">${u.punten != null ? `${u.punten} pt` : ""}</div>
